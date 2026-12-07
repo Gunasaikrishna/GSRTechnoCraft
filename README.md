@@ -134,6 +134,8 @@ npm start         # serves dist/ and /api on PORT (default 8787)
 | `VITE_SITE_URL` | build | **Yes** | Production domain, `https://www.gsrtechnocraft.in`. Used for canonicals, OG tags, schema and the sitemap |
 | `VITE_API_URL` | build | No | API base URL. Leave empty when `/api` is on the same origin |
 | `VITE_TURNSTILE_SITE_KEY` | build | No | Cloudflare Turnstile site key. Empty = disabled |
+| `VITE_STATIC_ONLY` | build | Static hosting only | `true` for hosts without our server (GitHub Pages): page URLs get a trailing slash and the CSP is added as a meta tag |
+| `VITE_FORM_ENDPOINT` | build | No | Hosted form service URL (e.g. `https://formspree.io/f/…`), used instead of `/api/contact` |
 | `NODE_ENV` | server | Yes | `production` (turns on HSTS and production behaviour) |
 | `PORT` | server | No | Defaults to `8787`. Most hosts set this automatically |
 | `SERVE_STATIC` | server | No | `true` = Express also serves `dist/` (single-service deployment) |
@@ -171,9 +173,48 @@ Any SMTP provider works. Enquiries are sent with `Reply-To` set to the visitor's
 
 ## 6. Deployment
 
-Pick **one** of the two options.
+Pick **one** of the options below. The site is currently set up for **GitHub Pages**, which is free.
 
-### Option A (recommended): a single Render web service
+### GitHub Pages (free – the current setup)
+
+The workflow `.github/workflows/deploy-pages.yml` builds the site in **static mode** (`VITE_STATIC_ONLY=true`) and publishes it every time code is pushed to `main`. In static mode there is no Express server, so:
+
+- **Page addresses end in a slash** (`/about/`), which matches how GitHub Pages serves folders. Canonical URLs, the sitemap and structured data use that form. Links without the slash are redirected automatically.
+- **Security headers:** the Content-Security-Policy is delivered as a `<meta>` tag. GitHub Pages provides HTTPS itself (tick **Enforce HTTPS**). Custom HTTP headers, such as HSTS and frame protection, cannot be set on GitHub Pages.
+- **The contact form uses a form service:**
+  - **With `FORM_ENDPOINT` set:** enquiries are sent to a hosted form service such as [Formspree](https://formspree.io), which emails them to you. The form shows "sent" only after the service confirms it.
+  - **Without it:** the form asks the visitor to send the enquiry on WhatsApp or by email, with their details already filled in. It never claims something was sent.
+
+**One-time setup (done by the repository owner)**
+
+1. In the repository, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+2. Under **Settings → Pages → Custom domain**, enter `www.gsrtechnocraft.in` and save.
+3. At your domain registrar, add these DNS records:
+
+   | Type | Name | Value |
+   |---|---|---|
+   | `CNAME` | `www` | `gunasaikrishna.github.io` |
+   | `A` | `@` | `185.199.108.153` |
+   | `A` | `@` | `185.199.109.153` |
+   | `A` | `@` | `185.199.110.153` |
+   | `A` | `@` | `185.199.111.153` |
+
+   Remove any other `A`/`CNAME` records for `@` and `www`. GitHub then redirects `gsrtechnocraft.in` to `www.gsrtechnocraft.in`.
+4. Once the DNS check passes (minutes to a few hours), tick **Enforce HTTPS** on the same page.
+5. Open **Actions → Deploy to GitHub Pages → Run workflow**, or push any change, to publish.
+
+Until the custom domain is connected, the `…github.io/GSRTechnoCraft/` address shows the site **without styling**. That is expected, because the site is built for the root of its own domain.
+
+**Turning on email delivery for the contact form (free)**
+
+1. Sign up at formspree.io with `gsrtechnocraft@gmail.com`, create a form, and confirm the email Formspree sends you.
+2. Copy the form's endpoint, e.g. `https://formspree.io/f/abcdwxyz`. It is a public address, not a secret.
+3. In the repository, open **Settings → Secrets and variables → Actions → Variables** and add a variable named `FORM_ENDPOINT` with that endpoint as its value.
+4. Re-run the workflow. Any service that accepts JSON posts in the same way also works.
+
+Free form-service plans have a monthly submission limit; check the current limit on the service's pricing page.
+
+### Option A: a single Render web service
 
 `render.yaml` deploys the website and the API as one Node service.
 

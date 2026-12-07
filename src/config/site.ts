@@ -42,8 +42,18 @@ export function whatsappLink(message: string = site.whatsappMessage) {
   return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`
 }
 
+/**
+ * VITE_STATIC_ONLY=true → the site is hosted as plain files with no server of our own (GitHub Pages).
+ * Such hosts serve each page from <route>/index.html and redirect /about → /about/, so page URLs
+ * (canonicals, sitemap, structured data) use a trailing slash to match the final address.
+ */
+export const STATIC_ONLY = import.meta.env.VITE_STATIC_ONLY === 'true'
+
 export function absoluteUrl(path = '/') {
-  return `${site.url}${path === '/' ? '/' : path}`
+  if (path === '/') return `${site.url}/`
+  const isFile = /\.[a-z0-9]+$/i.test(path)
+  const withSlash = STATIC_ONLY && !isFile && !path.endsWith('/') ? `${path}/` : path
+  return `${site.url}${withSlash}`
 }
 
 export const mainNav = [

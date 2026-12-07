@@ -1,7 +1,7 @@
 import { PassThrough } from 'node:stream'
 import { prerenderToNodeStream } from 'react-dom/static'
 import { StaticRouter } from 'react-router'
-import { site } from '@/config/site'
+import { absoluteUrl, site, STATIC_ONLY } from '@/config/site'
 import { services } from '@/data/services'
 import { renderHeadTags, type SeoData } from '@/lib/seo'
 import { SeoCollectorContext } from '@/components/seo/Seo'
@@ -21,6 +21,8 @@ export const routes: { path: string; priority: number; changefreq: string }[] = 
 ]
 
 export const siteUrl = site.url
+export const staticOnly = STATIC_ONLY
+export { absoluteUrl }
 
 async function streamToString(stream: NodeJS.ReadableStream) {
   const chunks: Buffer[] = []

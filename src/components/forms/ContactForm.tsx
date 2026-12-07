@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CircleAlert, CircleCheck, LoaderCircle, Send } from 'lucide-react'
+import { CircleAlert, CircleCheck, LoaderCircle, Mail, Send } from 'lucide-react'
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router'
@@ -11,7 +11,7 @@ import {
   type ServiceOption,
 } from '@shared/contact-schema'
 import { site, whatsappLink } from '@/config/site'
-import { submitEnquiry } from '@/lib/api'
+import { enquiryText, submitEnquiry } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { Button } from '@/components/ui/Button'
 import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon'
@@ -58,7 +58,11 @@ function Field({
   )
 }
 
-type Status = { type: 'idle' } | { type: 'success'; message: string } | { type: 'error'; message: string }
+type Status =
+  | { type: 'idle' }
+  | { type: 'success'; message: string }
+  | { type: 'error'; message: string }
+  | { type: 'handoff'; message: string; whatsapp: string; email: string }
 
 export function ContactForm({ defaultService }: { defaultService?: ServiceOption }) {
   const uid = useId()
@@ -110,6 +114,17 @@ export function ContactForm({ defaultService }: { defaultService?: ServiceOption
       return
     }
     const result = await submitEnquiry({ ...values, turnstileToken: turnstileToken || undefined })
+    if ('handoff' in result) {
+      // No server on this hosting: hand the enquiry to WhatsApp or email, pre-filled. Nothing has been sent yet.
+      const text = enquiryText(values)
+      setStatus({
+        type: 'handoff',
+        message: result.message,
+        whatsapp: whatsappLink(text),
+        email: `mailto:${site.email}?subject=${encodeURIComponent(`Website enquiry: ${values.service} – ${values.name}`)}&body=${encodeURIComponent(text)}`,
+      })
+      return
+    }
     if (result.ok) {
       setStatus({ type: 'success', message: result.message })
       reset({
@@ -154,6 +169,28 @@ export function ContactForm({ defaultService }: { defaultService?: ServiceOption
             <div>
               <p className="font-semibold">Enquiry sent successfully</p>
               <p className="mt-1 text-sm">{status.message}</p>
+            </div>
+          </div>
+        )}
+        {status.type === 'handoff' && (
+          <div className="rounded-2xl border border-brand-200 bg-brand-50 p-4 text-navy-900">
+            <p className="font-semibold">Almost done – your enquiry has not been sent yet</p>
+            <p className="mt-1 text-sm">{status.message}</p>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <a
+                href={status.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#168a4a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#127a40]"
+              >
+                <WhatsAppIcon className="size-4" /> Send on WhatsApp
+              </a>
+              <a
+                href={status.email}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-navy-200 bg-white px-4 py-2.5 text-sm font-semibold text-navy-900 transition hover:border-brand-500"
+              >
+                <Mail className="size-4" aria-hidden="true" /> Send by email
+              </a>
             </div>
           </div>
         )}

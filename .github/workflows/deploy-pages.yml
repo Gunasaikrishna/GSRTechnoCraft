@@ -1,0 +1,59 @@
+# Builds the website and publishes it on GitHub Pages on every push to main.
+#
+# One-time setup by the repository owner:
+#   Settings → Pages → Build and deployment → Source: "GitHub Actions"
+#   Settings → Pages → Custom domain: www.gsrtechnocraft.in  (then tick "Enforce HTTPS")
+#
+# Optional repository variables (Settings → Secrets and variables → Actions → Variables):
+#   SITE_URL       – defaults to https://www.gsrtechnocraft.in
+#   FORM_ENDPOINT  – e.g. https://formspree.io/f/abcdwxyz  (public form-service URL, not a secret).
+#                    Without it, the contact form hands enquiries off to WhatsApp / email.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build (type-check, prerender every page)
+        run: npm run build
+        env:
+          VITE_SITE_URL: ${{ vars.SITE_URL || 'https://www.gsrtechnocraft.in' }}
+          VITE_STATIC_ONLY: 'true'
+          VITE_FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
