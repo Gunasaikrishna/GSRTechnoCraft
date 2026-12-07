@@ -1,0 +1,42 @@
+# Render Blueprint – deploys the website + contact API as ONE Node web service.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: gsr-technocraft
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: SERVE_STATIC
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      # Set these in the Render dashboard (marked sync: false so they are never stored in git)
+      - key: VITE_SITE_URL
+        value: https://www.gsrtechnocraft.in
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_TO
+        value: gsrtechnocraft@gmail.com
+      - key: VITE_TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false

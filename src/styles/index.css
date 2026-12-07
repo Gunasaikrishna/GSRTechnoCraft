@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   GSR Technocraft design tokens (derived from the supplied logo)
+   ------------------------------------------------------------------ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Montserrat Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy-50: #eef3fa;
+  --color-navy-100: #d9e3f1;
+  --color-navy-200: #b3c4dd;
+  --color-navy-300: #8299bd;
+  --color-navy-400: #56709b;
+  --color-navy-500: #3a5480;
+  --color-navy-600: #2a4168;
+  --color-navy-700: #1d3256;
+  --color-navy-800: #16294a;
+  --color-navy-900: #102448;
+  --color-navy-950: #0a1731;
+
+  --color-brand-50: #e9f5fc;
+  --color-brand-100: #cfe9f7;
+  --color-brand-200: #9fd2ef;
+  --color-brand-400: #3aa0d6;
+  --color-brand-500: #087ebd;
+  --color-brand-600: #0670a8; /* AA-compliant text blue on white */
+  --color-brand-700: #065a87;
+
+  --color-cyan-300: #7fd8e1;
+  --color-cyan-400: #4cc6d2;
+  --color-cyan-500: #26b7c5;
+  --color-cyan-600: #1a97a3;
+
+  --color-accent-300: #f9c787;
+  --color-accent-400: #f5a742;
+  --color-accent-500: #e8902a;
+
+  --color-surface: #f4f8fc;
+  --color-ink: #0f1d36;
+  --color-muted: #4a5b78;
+
+  --radius-card: 1.25rem;
+
+  --shadow-soft: 0 1px 2px rgb(16 36 72 / 0.04), 0 8px 24px -12px rgb(16 36 72 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(16 36 72 / 0.04), 0 24px 48px -20px rgb(16 36 72 / 0.28);
+  --shadow-glow: 0 18px 40px -18px rgb(8 126 189 / 0.55);
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.6s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  --animate-dash: dash 2.8s linear infinite;
+  --animate-spin-slow: spin 40s linear infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.55; }
+    80%, 100% { transform: scale(1.7); opacity: 0; }
+  }
+  @keyframes dash {
+    to { stroke-dashoffset: -40; }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-navy-900;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: rgb(38 183 197 / 0.25);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
+  }
+  .section {
+    @apply py-20 sm:py-24 lg:py-28;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-3.5 py-1 text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase;
+  }
+  .eyebrow-dark {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-xs font-semibold tracking-[0.14em] text-cyan-300 uppercase;
+  }
+  .text-gradient {
+    background-image: linear-gradient(100deg, var(--color-brand-500) 0%, var(--color-cyan-500) 60%, var(--color-brand-500) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-gradient-light {
+    background-image: linear-gradient(100deg, #7fd8e1 0%, #9fd2ef 55%, #f9c787 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .card {
+    @apply rounded-card border border-navy-100/80 bg-white shadow-soft;
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(16 36 72 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(16 36 72 / 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .bg-grid-dark {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, black 40%, transparent);
+  }
+  .mask-radial {
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+  .prose-legal h2 {
+    @apply mt-12 mb-4 text-xl font-bold sm:text-2xl;
+  }
+  .prose-legal h3 {
+    @apply mt-6 mb-2 text-lg font-semibold;
+  }
+  .prose-legal p,
+  .prose-legal li {
+    @apply leading-relaxed text-muted;
+  }
+  .prose-legal p {
+    @apply mb-4;
+  }
+  .prose-legal ul {
+    @apply mb-4 list-disc space-y-2 pl-6;
+  }
+  .prose-legal a {
+    @apply font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Scroll reveal: content is visible by default (no-JS / crawlers);
+   it only animates once JS has marked the document.
+   ------------------------------------------------------------------ */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.65, 0.3, 1),
+    transform 0.7s cubic-bezier(0.2, 0.65, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
